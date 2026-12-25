@@ -1,0 +1,24 @@
+//
+// Created by mouad-sehli on 12/25/26.
+//
+
+#pragma once
+#include <algorithm>
+
+struct Option {
+    double stockInit {0.0};
+    double strike {0.0};
+    double r {0.0};
+    double sigma {0.0};
+    double maturity {0.0};
+    int m {0}; // number of exercise dates
+};
+
+struct Result {
+    double price {0.0};
+    double stdError {0.0};
+};
+
+inline double PayOff(double K, double price) {
+    return std::max(K-price, 0.0);
+}
