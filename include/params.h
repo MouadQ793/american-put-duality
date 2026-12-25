@@ -14,6 +14,10 @@ struct Option {
     int m {0}; // number of exercise dates
 };
 
+struct Asset {
+    double price {0.0};
+};
+
 struct Result {
     double price {0.0};
     double stdError {0.0};
