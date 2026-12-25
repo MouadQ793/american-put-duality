@@ -6,6 +6,7 @@
 #include <random>
 #include <cmath>
 #include <optional>
+#include <stdexcept>
 
 
 double PriceMove(const Option& option, double price, std::mt19937_64& rng) {
@@ -26,7 +27,7 @@ std::vector<double> PricePath(const Option& option,std::mt19937_64& rng, std::op
         path.push_back(option.stockInit);
         if (currentStep != 0) throw std::invalid_argument("Path starts from step " + std::to_string(currentStep) + " but no price was provided");
     }
-    for (int j = 1 ; j <= steps ; j++){
+    for (int j = 1 ; j <= steps ; ++j){
         path.push_back(PriceMove(option,path[j-1],rng));
     }
     return path;
