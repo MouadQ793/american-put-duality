@@ -3,10 +3,7 @@
 //
 
 #include <iostream>
-
-#include "params.h"
 #include "paths.h"
-
 
 Result EuropeanPutMC (const Option& option, int n_paths, std::mt19937_64& rng) {
 
@@ -39,8 +36,9 @@ int main() {
     put.m = 10;
     std::mt19937_64 rng{42};
     std::cout << PriceMove(put, 10.0, rng) << std::endl;
-    Result EuropeanPut {EuropeanPutMC(put, 200000,rng)};
-    Result EuropeanPut2 {EuropeanPutMC(put, 400000,rng)};
+    Result EuropeanPut {EuropeanPutMC(put, 20000,rng)};
+    Result EuropeanPut2 {EuropeanPutMC(put, 40000,rng)};
     std::cout << EuropeanPut.price << "  " << EuropeanPut.stdError << std::endl;
     std::cout << EuropeanPut2.price << "  " << EuropeanPut2.stdError << std::endl;
+
 }
