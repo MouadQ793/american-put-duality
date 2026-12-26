@@ -31,3 +31,9 @@ inline double PayOff(double K, double price) {
 inline double discount (const Option& option, int date) {
     return std::exp(- option.r * date * option.maturity / option.m);
 };
+
+inline Result PriceStdErr (double sum, double sumsquares, int n) {
+    double price  {sum / n};
+    double variance{sumsquares/ n - price * price};
+    return {price, std::sqrt(variance/n) };
+}
