@@ -9,3 +9,4 @@
 
 
 Result WaitingValueQ(const Option& option, const std::vector<std::vector<double>>& rule, double startPrice,int startdate, int numberSubPaths, std::mt19937_64& gen);
+Result dual_tau(const Option& option, std::vector<std::vector<double>>& rule, int numberPaths, int numberSubPaths, std::mt19937_64& gen);
