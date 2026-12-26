@@ -19,10 +19,7 @@ Result EuropeanPutMC (const Option& option, int n_paths, std::mt19937_64& rng) {
         sum += X;
         sumSquares += X * X;
     }
-    double putPrice {sum/n_paths};
-    double variance {sumSquares / n_paths - putPrice * putPrice };
-    double stdErr {std::sqrt(variance / n_paths)};
-    return {putPrice, stdErr};
+    return PriceStdErr(sum, sumSquares, n_paths);
 }
 
 

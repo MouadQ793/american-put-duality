@@ -86,7 +86,5 @@ Result lowBound(const Option& option, const std::vector<std::vector<double>>& ru
         sum += cashFlow;
         sumsquares += cashFlow * cashFlow;
     }
-    double price{sum/numberPaths};
-    double Variance{sumsquares/ numberPaths - price * price};
-    return {price, std::sqrt(Variance /numberPaths)};
+    return PriceStdErr(sum, sumsquares, numberPaths);;
 }
