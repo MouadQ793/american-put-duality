@@ -8,6 +8,7 @@
 #include <random>
 #include <algorithm>
 #include <optional>
+#include <limits>
 
 #include "longstaff_shwartz.h"
 #include "params.h"
@@ -40,7 +41,7 @@ Result WaitingValueQ(const Option& option, const std::vector<std::vector<double>
 
 
 
-Result dual_tau(const Option& option,const std::vector<std::vector<double>>& rule, int numberPaths, int numberSubPaths, std::mt19937_64& gen) {
+Result dual_tau(const Option& option,const std::vector<std::vector<double>>& rule, int numberPaths, int numberSubPaths, std::mt19937_64& gen, bool skipdates) {
 
     double sum{0.0};
     double sumsquares{0.0};
@@ -55,20 +56,22 @@ Result dual_tau(const Option& option,const std::vector<std::vector<double>>& rul
         Q_prev = WaitingValueQ(option, rule, path[0], 0, numberSubPaths, gen);
 
         for (int date = 1; date <= option.m; ++date) {
-
             double h{discount(option, date) * PayOff(option.strike, path[date])};
             double value;
 
             Result Q{};
-            if (date != option.m) {
-                Q = WaitingValueQ(option, rule, path[date], date, numberSubPaths, gen);
-            }
+            // Nobody exercices when the payoff is 0 and Q would cancel out at the next date anyway
+            if (!skipdates or h > 0 or date == option.m) {
+                if (date != option.m) {
+                    Q = WaitingValueQ(option, rule, path[date], date, numberSubPaths, gen);
+                }
 
-            if (date == option.m or execute(option, rule , date , path[date]) )  value = h;
-            else value = Q.price;
-            M = M + value - Q_prev.price;
-            best = std::max(best, h - M);
-            Q_prev = Q;
+                if (date == option.m or execute(option, rule , date , path[date]) )  value = h;
+                else value = Q.price;
+                M = M + value - Q_prev.price;
+                best = std::max(best, h - M);
+                Q_prev = Q;
+            }
         }
     sum += best;
     sumsquares += best * best;

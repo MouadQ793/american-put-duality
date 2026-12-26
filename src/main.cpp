@@ -3,10 +3,11 @@
 //
 
 #include <iostream>
-
+#include <chrono>
 #include "dual_tau.h"
 #include "longstaff_shwartz.h"
 #include "paths.h"
+
 
 Result EuropeanPutMC (const Option& option, int n_paths, std::mt19937_64& rng) {
 
@@ -22,26 +23,48 @@ Result EuropeanPutMC (const Option& option, int n_paths, std::mt19937_64& rng) {
     return PriceStdErr(sum, sumSquares, n_paths);
 }
 
-
 int main() {
     Option put {
-         .stockInit {36.0},
-         .strike {40.0},
-         .r {0.06},
-         .sigma {0.2},
-         .maturity {1.0},
-         .m {50}
+        .stockInit {36.0},
+        .strike {40.0},
+        .r {0.06},
+        .sigma {0.2},
+        .maturity {1.0},
+        .m {50}
     };
     std::mt19937_64 rng{42};
 
-    for (double s0 : {36.0, 38.0, 40.0,42.0, 44.0}) {
+    // total time of dual_tau, in seconds
+    std::chrono::duration<double> totalNoSkip {0.0};
+    std::chrono::duration<double> totalSkip {0.0};
+
+    for (double s0 : {36.0, 38.0, 40.0, 42.0, 44.0}) {
         put.stockInit = s0;
-        auto r = rule(put,50000,3,rng);
-        Result low {lowBound(put,r,100000,rng)};
-        Result up {dual_tau(put, r , 500, 100, rng)};
-        std::cout << "S0 = " << s0
-          << "   lower: " << low.price << " +/- " << low.stdError
-          << "   upper: " << up.price << " +/- " << up.stdError
-          << std::endl;
+
+        // the same rule is used for both versions
+        auto r = rule(put, 50000, 3, rng);
+        Result low {lowBound(put, r, 100000, rng)};
+
+        // original version: every date
+        auto start = std::chrono::steady_clock::now();
+        Result up {dual_tau(put, r, 500, 100, rng, false)};
+        std::chrono::duration<double> timeNoSkip = std::chrono::steady_clock::now() - start;
+        totalNoSkip += timeNoSkip;
+
+        // improved version: only dates with a positive payoff, and maturity
+        start = std::chrono::steady_clock::now();
+        Result upSkip {dual_tau(put, r, 500, 100, rng, true)};
+        std::chrono::duration<double> timeSkip = std::chrono::steady_clock::now() - start;
+        totalSkip += timeSkip;
+
+        std::cout << "S0 = " << s0 << "\n"
+                  << "   lower:            " << low.price << " +/- " << low.stdError << "\n"
+                  << "   upper, all dates: " << up.price << " +/- " << up.stdError
+                  << "   (" << timeNoSkip.count() << " s)\n"
+                  << "   upper, skipping:  " << upSkip.price << " +/- " << upSkip.stdError
+                  << "   (" << timeSkip.count() << " s)" << std::endl;
     }
+
+    std::cout << "\nTotal, all dates: " << totalNoSkip.count() << " s\n"
+              << "Total, skipping:  " << totalSkip.count() << " s" << std::endl;
 }
