@@ -3,6 +3,9 @@
 //
 
 #include <iostream>
+
+#include "dual_tau.h"
+#include "longstaff_shwartz.h"
 #include "paths.h"
 
 Result EuropeanPutMC (const Option& option, int n_paths, std::mt19937_64& rng) {
@@ -24,7 +27,6 @@ Result EuropeanPutMC (const Option& option, int n_paths, std::mt19937_64& rng) {
 
 
 int main() {
-    std::cout << PayOff(10.5, 8) << std::endl;
     Option put {
          .stockInit {36.0},
          .strike {40.0},
@@ -33,12 +35,16 @@ int main() {
          .maturity {1.0},
          .m {50}
     };
-    put.m = 10;
     std::mt19937_64 rng{42};
-    std::cout << PriceMove(put, 10.0, rng) << std::endl;
-    Result EuropeanPut {EuropeanPutMC(put, 20000,rng)};
-    Result EuropeanPut2 {EuropeanPutMC(put, 40000,rng)};
-    std::cout << EuropeanPut.price << "  " << EuropeanPut.stdError << std::endl;
-    std::cout << EuropeanPut2.price << "  " << EuropeanPut2.stdError << std::endl;
 
+    for (double s0 : {36.0, 38.0, 40.0,42.0, 44.0}) {
+        put.stockInit = s0;
+        auto r = rule(put,50000,3,rng);
+        Result low {lowBound(put,r,100000,rng)};
+        Result up {dual_tau(put, r , 500, 100, rng)};
+        std::cout << "S0 = " << s0
+          << "   lower: " << low.price << " +/- " << low.stdError
+          << "   upper: " << up.price << " +/- " << up.stdError
+          << std::endl;
+    }
 }
