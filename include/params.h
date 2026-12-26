@@ -4,6 +4,7 @@
 
 #pragma once
 #include <algorithm>
+#include <cmath>
 
 struct Option {
     double stockInit {0.0};
@@ -26,3 +27,7 @@ struct Result {
 inline double PayOff(double K, double price) {
     return std::max(K-price, 0.0);
 }
+
+inline double discount (const Option& option, int date) {
+    return std::exp(- option.r * date * option.maturity / option.m);
+};

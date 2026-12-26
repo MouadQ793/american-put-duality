@@ -2,7 +2,7 @@
 // Created by mouad-sehli on 12/25/26.
 //
 
-#include "regression.h"
+#include "../include/regression.h"
 #include "params.h"
 #include <cmath>
 #include <stdexcept>
