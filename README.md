@@ -1,4 +1,5 @@
 # American put duality
+Project done for the lecture Monte-Carlo and finite differences methods with applications to finance.
 
 Pricing an American put in the Black-Scholes model with Monte Carlo, in C++20.
 
