@@ -4,7 +4,9 @@
 
 #include <iostream>
 #include <chrono>
+#include "black_scholes.h"
 #include "dual_tau.h"
+#include "finite_difference.h"
 #include "longstaff_shwartz.h"
 #include "paths.h"
 
@@ -63,6 +65,15 @@ int main() {
                   << "   (" << timeNoSkip.count() << " s)\n"
                   << "   upper, skipping:  " << upSkip.price << " +/- " << upSkip.stdError
                   << "   (" << timeSkip.count() << " s)" << std::endl;
+
+        // European put, closed form 
+        double european {BlackScholesPut(put)};
+        std::cout << "   european (BS):    " << european << std::endl;
+
+        // finite differences, Crank-Nicolson : 1000 space steps, 1000 time steps
+        std::cout << "   european (FD):    " << FiniteDifferencePut(put, 1000, 1000, Exercise::European) << "\n"
+                  << "   american (FD):    " << FiniteDifferencePut(put, 1000, 1000, Exercise::American) << "\n"
+                  << "   bermudan (FD):    " << FiniteDifferencePut(put, 1000, 1000, Exercise::Bermudan) << std::endl;
     }
 
     std::cout << "\nTotal, all dates: " << totalNoSkip.count() << " s\n"
